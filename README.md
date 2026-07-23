@@ -24,7 +24,26 @@ Este é um painel completo e responsivo para gestão de tickets de nível 2 (N2)
     *   Gráficos de Barras (produtividade por analista N2).
     *   Tabelas de SLA e tempo médio de resolução.
 
----
+## 🛠️ Tecnologias Utilizadas
+
+*   **Frontend:** HTML5, CSS3, JavaScript (Vanilla).
+*   **Backend / Banco de Dados:** [Supabase](https://supabase.com/) (PostgreSQL + Storage + Auth).
+*   **Bibliotecas Externas:** 
+    *   [Chart.js](https://www.chartjs.org/) (Gráficos no relatório).
+    *   [jsPDF](https://parall.ax/products/jspdf) & [jsPDF-AutoTable](https://github.com/simonbengtsson/jsPDF-AutoTable) (Exportação de relatórios).
+
+## ⚙️ Como Instalar e Configurar
+
+1. **Configurar o Supabase:**
+   * Crie um novo projeto no Supabase.
+   * Vá ao **SQL Editor** e rode o script de criação das tabelas (fornecido abaixo).
+   * Vá ao menu **Storage** e crie um bucket chamado `anexos` (configure-o como público, se necessário).
+2. **Conectar o Frontend:**
+   * Abra o ficheiro `script.js`.
+   * Substitua as credenciais nas variáveis `SUPABASE_URL` e `SUPABASE_KEY` pelas chaves do seu projeto.
+3. **Gerir Utilizadores:**
+   * Crie os utilizadores no painel de **Authentication** do Supabase.
+   * Defina os módulos permitidos para cada um na tabela `usuarios`.
 
 ## 📂 Estrutura de Arquivos
 
