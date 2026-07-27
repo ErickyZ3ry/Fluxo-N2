@@ -45,35 +45,6 @@ Este é um painel completo e responsivo para gestão de tickets e demandas, dese
    * Crie os utilizadores no painel de **Authentication** do Supabase.
    * Defina os módulos permitidos para cada um na tabela `usuarios`.
 
-## SQL SUPABASE:
-
-CREATE TABLE demandas (
-    id UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
-    codigo_ticket SERIAL,                      -- Número automático do ticket (ex: #1, #2)
-    setor TEXT NOT NULL,                       -- Ex: PORTABILIDADE, DIRETORIA, CRM
-    cliente TEXT,                              -- Nome do cliente associado à demanda
-    titulo TEXT NOT NULL,                      -- Resumo do problema
-    descricao TEXT,                            -- Detalhes da demanda
-    status TEXT DEFAULT 'ABERTO',              -- ABERTO, EM ANDAMENTO, IMPEDIDO, CONCLUIDO
-    criado_em TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-    prazo_limite TIMESTAMP WITH TIME ZONE,     -- Data e hora limite para o SLA
-    colaborador_n2 TEXT DEFAULT 'Aguardando captura', -- Nome do analista que assumiu o card
-    comentario TEXT DEFAULT 'Sem comentários ainda.', -- Histórico do chat
-    anexo_url TEXT                             -- Link do ficheiro guardado no Storage
-);
-
--- ==============================================================================
--- 2. TABELA DE USUÁRIOS E PERMISSÕES
--- Guarda as permissões de acesso às abas (Módulos) de cada colaborador.
--- ==============================================================================
-
-CREATE TABLE usuarios (
-    id UUID REFERENCES auth.users(id) ON DELETE CASCADE PRIMARY KEY, -- Liga ao Auth do Supabase
-    email TEXT UNIQUE NOT NULL,
-    nome TEXT NOT NULL,
-    modulos TEXT[] NOT NULL -- Lista de acessos, Ex: '{"diretoria", "portabilidade"}'
-);
-
 ## 📂 Estrutura de Arquivos
 
 Para facilitar a manutenção, o projeto está dividido de forma simples:
