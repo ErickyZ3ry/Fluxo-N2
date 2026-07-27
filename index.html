@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestão N2</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Bibliotecas para Gerar PDF (jsPDF + AutoTable) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+    <!-- Biblioteca para os Gráficos (FALTAVA ISTO) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" type="text/css" href="https://npmcdn.com/flatpickr/dist/themes/dark.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://npmcdn.com/flatpickr/dist/l10n/pt.js"></script>
+</head>
+<body>
+
+    <div id="video-bg-container">
+        <video autoplay muted loop playsinline id="video-bg">
+            <source src="vecteezy_animated-flying-through-the-stars-and-blue-nebula-in-space_8078506.mp4" type="video/mp4">
+        </video>
+    </div>
+    <div id="video-overlay"></div>
+    <div id="login-screen" class="login-container">
+        <div class="login-box">
+            <div class="logo"><h2>Gestão<span>N2</span></h2></div>
+            <p>Faça login para aceder ao sistema</p>
+            <form id="form-login">
+                <div class="form-group">
+                    <label>E-mail corporativo (Login)</label>
+                    <input type="email" id="email-login" value="gestor@empresa.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Senha</label>
+                    <input type="password" id="senha-login" value="123456" required>
+                </div>
+                <button type="submit" class="btn-primary" style="width: 100%; margin-top: 10px;">Entrar no Sistema</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="app-layout" style="display: none; width: 100%; height: 100vh;">
+        
+        <aside class="sidebar" id="sidebar">
+            <div style="display: flex; flex-direction: column; height: 100%;">
+                <div class="sidebar-top">
+                    <div class="logo">
+                        <h2 class="logo-text">Gestão<span>N2</span></h2>
+                        <button id="toggle-sidebar" class="btn-toggle">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="24" height="24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                        </button>
+                    </div>
+                    <nav class="menu">
+                        <ul>
+
+                            <li class="active"><a href="#" data-target="dashboard"><span class="icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg></span><span class="text">Visão Geral</span></a></li>
+                            
+                            <li><a href="#" data-target="solicitacao-retencao"><span class="icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg></span><span class="text">Retenção</span></a></li>
+                            
+                            <li> <a href="#" data-target="diretoria"><span class="icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="24" height="24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg></span><span class="text">Diretoria</span></a></li>
+
+                            <li><a href="#" data-target="solicitacao-comercial"><span class="icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg></span><span class="text">Comercial</span></a></li>
+                            
+                            <li><a href="#" data-target="solicitacao-relacionamento"><span class="icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg></span><span class="text">Relacionamento</span></a></li>
+                            
+                            <li><a href="#" data-target="solicitacao-crm"><span class="icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg></span><span class="text">Setor CRM</span></a></li>
+                            
+                            <li><a href="#" data-target="solicitacao-portabilidade"><span class="icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path></svg></span><span class="text">Portabilidade</span></a></li>
+
+                            <li><a href="#" data-target="monitoramento"><span class="icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg></span><span class="text">Demandas (tickets)</span></a></li>
+                            
+                            <li id="menu-gestao" style="display: none;"><a href="#" data-target="gestao-usuarios"><span class="icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg></span><span class="text">Gestão de Acessos</span></a></li>
+                        </ul>
+                    </nav>
+                </div>
+
+                <div class="sidebar-footer" style="margin-top: auto;">
+                    <div class="user-profile">
+                        <div class="avatar">U</div>
+                        <div class="user-info text">
+                            <strong id="perfil-nome">Nome</strong>
+                            <span id="perfil-papel">Papel</span>
+                        </div>
+                    </div>
+                    <div style="padding: 15px; border-top: 1px solid rgba(255, 255, 255, 0.1); text-align: center;">
+                        <button id="btn-logout" class="btn-logout" title="Sair do Sistema">
+                            <span class="icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="18" height="18"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg></span> 
+                            <span class="text">Sair do Sistema</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+<section id="diretoria" class="view">
+                <header class="view-header"><h1 style="color: #fff;">Setor de Diretoria</h1></header>
+                <div class="split-layout">
+                    <div class="form-area">
+                        <form id="form-diretoria" class="form-block">
+                            <input type="hidden" id="setor-diretoria" value="diretoria">
+                            <h3 class="form-title" style="color: #fff;">Nova Solicitação de Diretoria</h3>
+                            <div class="form-row">
+                                <div class="form-group"><label style="color: #ccc;">Cliente</label><input type="text" id="cliente-diretoria" required></div>
+                                <div class="form-group"><label style="color: #ccc;">Prazo Limite</label>
+                                    <input type="text" id="prazo-diretoria" class="input-calendario" placeholder="DD/MM/AAAA" required>
+                                </div>
+                            </div>
+                            <div class="form-group"><label style="color: #ccc;">Título</label><input type="text" id="titulo-diretoria" required></div>
+                            <div class="form-group"><label style="color: #ccc;">Descrição</label><textarea id="descricao-diretoria" rows="4" rdequired></textarea></div>
+                            
+                            <div class="form-group" style="margin-top: 10px;">
+                                <label style="color: #ccc; margin-bottom: 8px; display: block;">Anexar Imagem (Opcional)</label>
+                                <div style="display: flex; align-items: center; gap: 10px; background: rgba(0,0,0,0.2); padding: 8px; border: 1px dashed rgba(255,255,255,0.2); border-radius: 6px;">
+                                    <label for="anexo-diretoria" style="cursor: pointer; background: #3b82f6; color: #fff; padding: 6px 12px; border-radius: 4px; font-size: 12px; font-weight: bold; display: flex; align-items: center; gap: 5px; transition: 0.2s;">
+                                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path></svg>
+                                        Escolher Ficheiro
+                                    </label>
+                                    <input type="file" id="anexo-diretoria" accept="image/png, image/jpeg, image/jpg" style="display: none;" onchange="document.getElementById('nome-arquivo-diretoria').textContent = this.files[0] ? this.files[0].name : 'Nenhum ficheiro selecionado'">
+                                    <span id="nome-arquivo-diretoria" style="color: #94a3b8; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px;">Nenhum ficheiro selecionado</span>
+                                </div>
+                            </div>
+
+                            <div class="form-actions"><button type="submit" class="btn-primary" id="btn-salvar-diretoria">Encaminhar Demanda</button></div>
+                        </form>
+                    </div>
+                    <div class="side-panel form-block">
+                        <h2 style="color: #fff;">Demandas de diretoria</h2><div class="lista-titulo" style="color: #fbbf24;">⏳ Em Andamento</div><div id="lista-demandas-diretoria"></div>
+                        <div class="lista-titulo" style="margin-top: 20px; color: #34d399;">✅ Concluídas</div><div id="lista-demandas-diretoria-concluidas"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="dashboard" class="view active-view" style="padding: 20px; border-radius: 12px;">
+                <header class="view-header" style="border-bottom: none; margin-bottom: 15px;">
+                    <h1 style="color: #ffffff;">CRM Dashboard</h1>
+                    <p style="color: #8b8b9e; font-size: 14px;">Monitorização de performance em tempo real.</p>
+                </header>
+                
+                <div class="dash-filter-bar" style="display: flex; gap: 15px; margin-bottom: 25px; align-items: flex-end; padding: 15px; border-radius: 12px; box-shadow: 0 4px 20px 0 rgba(0,0,0,.14); flex-wrap: wrap; background: rgba(30, 30, 45, 0.75); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.08);">
+                    <div class="form-group" style="margin: 0;">
+                        <label style="color: #8b8b9e; font-size: 12px; margin-bottom: 5px; display: block;">Data Inicial</label>
+                        <input type="date" id="dash-data-inicio" style="background: rgba(30,30,45,0.8); color: #fff; border: 1px solid #3f415c; padding: 8px 12px; border-radius: 6px; outline: none;">
+                    </div>
+                    <div class="form-group" style="margin: 0;">
+                        <label style="color: #8b8b9e; font-size: 12px; margin-bottom: 5px; display: block;">Data Final</label>
+                        <input type="date" id="dash-data-fim" style="background: rgba(30,30,45,0.8); color: #fff; border: 1px solid #3f415c; padding: 8px 12px; border-radius: 6px; outline: none;">
+                    </div>
+                    <button class="btn-primary" id="btn-filtrar-dash" style="padding: 9px 20px; background: linear-gradient(45deg, #06b6d4, #3b82f6); border: none;">Aplicar Filtro</button>
+                    <button class="btn-secondary" id="btn-limpar-dash" style="padding: 9px 20px; background: #3f415c; color: #fff; border: none;">Últimos 7 Dias</button>
+                    
+                    <button class="btn-primary" id="btn-exportar-csv" style="padding: 9px 20px; background: linear-gradient(45deg, #10b981, #059669); border: none; margin-left: auto;">
+                        ⬇ Baixar Relatório (Excel)
+                    </button>
+                    <button class="btn-primary" id="btn-exportar-pdf" style="padding: 9px 20px; background: linear-gradient(45deg, #ef4444, #b91c1c); border: none; margin-left: 10px;">
+    ⬇ Baixar PDF
+                    </button>
+                </div>
+
+                <div class="cards-grid dark-cards">
+                    <div class="card dark-card neon-purple">
+                        <h3 style="color: #fff;">Concluídos (Hoje)</h3>
+                        <p class="number" id="dash-hoje">0</p>
+                    </div>
+                    <div class="card dark-card neon-cyan">
+                        <h3 style="color: #fff;">Concluídos (Semana)</h3>
+                        <p class="number" id="dash-semana">0</p>
+                    </div>
+                    <div class="card dark-card neon-blue">
+                        <h3 style="color: #fff;">Concluídos (Mês)</h3>
+                        <p class="number" id="dash-mes">0</p>
+                    </div>
+                    <div class="card dark-card dark-solid">
+                        <h3 style="color: #8b8b9e;">Total Pendentes</h3>
+                        <p class="number" id="dash-pendentes" style="color: #fff;">0</p>
+                    </div>
+                </div>
+
+                <h3 style="color: #8b8b9e; font-size: 13px; margin: 20px 0 10px 0; text-transform: uppercase; letter-spacing: 1px;">Monitorização de Fila (Em Aberto)</h3>
+                <div class="cards-grid-6 dark-cards">
+                    <div class="card dark-card open-comercial" id="dash-abertos-comercial-box">
+                        <h3 style="color: #fff;">Comercial</h3><p class="number" id="dash-abertos-comercial">0</p>
+                    </div>
+                    <div class="card dark-card open-diretoria" id="dash-abertos-diretoria-box">
+                         <h3 style="color: #fff;">Diretoria</h3><p class="number" id="dash-abertos-diretoria">0</p>
+                </div>
+                    <div class="card dark-card open-retencao" id="dash-abertos-retencao-box">
+                        <h3 style="color: #fff;">Retenção</h3><p class="number" id="dash-abertos-retencao">0</p>
+                    </div>
+                    <div class="card dark-card open-relacionamento" id="dash-abertos-relacionamento-box">
+                        <h3 style="color: #fff;">Relacionamento</h3><p class="number" id="dash-abertos-relacionamento">0</p>
+                    </div>
+                    <div class="card dark-card open-crm" id="dash-abertos-crm-box">
+                        <h3 style="color: #fff;">Setor CRM</h3><p class="number" id="dash-abertos-crm">0</p>
+                    </div>
+                    <div class="card dark-card open-portabilidade" id="dash-abertos-portabilidade-box">
+                        <h3 style="color: #fff;">Portabilidade</h3><p class="number" id="dash-abertos-portabilidade">0</p>
+                    </div>
+                    <div class="card dark-card open-impedidos">
+                        <h3 style="color: #fff;">Impedidos ⚠️</h3><p class="number" id="dash-impedidos">0</p>
+                    </div>
+                </div>
+
+                <div class="chart-layout-main" style="margin-top: 25px; display: flex; flex-direction: column; gap: 20px;">
+                    <div class="dark-chart-box">
+                        <h3 style="color: #ffffff; font-size: 14px; margin-bottom: 15px;">Tickets Criados vs Resolvidos (Período Selecionado)</h3>
+                        <div style="position: relative; height: 300px; width: 100%;"><canvas id="lineChart"></canvas></div>
+                    </div>
+                    <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+                        <div class="dark-chart-box" style="flex: 1; min-width: 300px;">
+                            <h3 style="color: #ffffff; font-size: 14px; margin-bottom: 15px;">Tickets por Setor</h3>
+                            <div style="position: relative; height: 250px; width: 100%; display: flex; justify-content: center;">
+                                <canvas id="doughnutChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="dark-chart-box" style="flex: 1; min-width: 300px;">
+                            <h3 style="color: #ffffff; font-size: 14px; margin-bottom: 15px;">Ranking N2 (Top Resolutores)</h3>
+                            <div style="position: relative; height: 250px; width: 100%;"><canvas id="barChart"></canvas></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="solicitacao-retencao" class="view">
+                <header class="view-header"><h1 style="color: #fff;">Setor de Retenção</h1></header>
+                <div class="split-layout">
+                    <div class="form-area">
+                        <form id="form-retencao" class="form-block">
+                            <input type="hidden" id="setor-retencao" value="RETENCAO">
+                            <h3 class="form-title" style="color: #fff;">Nova Solicitação</h3>
+                            <div class="form-row">
+                                <div class="form-group"><label style="color: #ccc;">Cliente</label><input type="text" id="cliente-retencao" required></div>
+                                <div class="form-group"><label style="color: #ccc;">Risco</label><select id="risco-retencao" required><option value="ALTO">Alto</option><option value="MEDIO">Médio</option><option value="BAIXO">Baixo</option></select></div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group"><label style="color: #ccc;">Título da Demanda</label><input type="text" id="titulo-retencao" required></div>
+                                <div class="form-group"><label style="color: #ccc;">Prazo Limite</label>
+                                    <input type="text" id="prazo-retencao" class="input-calendario" placeholder="DD/MM/AAAA" required>
+                                </div>
+                            </div>
+                            <div class="form-group"><label style="color: #ccc;">Descrição</label><textarea id="descricao-retencao" rows="4" required></textarea></div>
+                            
+                            <div class="form-group" style="margin-top: 10px;">
+                                <label style="color: #ccc; margin-bottom: 8px; display: block;">Anexar Imagem (Opcional)</label>
+                                <div style="display: flex; align-items: center; gap: 10px; background: rgba(0,0,0,0.2); padding: 8px; border: 1px dashed rgba(255,255,255,0.2); border-radius: 6px;">
+                                    <label for="anexo-retencao" style="cursor: pointer; background: #3b82f6; color: #fff; padding: 6px 12px; border-radius: 4px; font-size: 12px; font-weight: bold; display: flex; align-items: center; gap: 5px; transition: 0.2s;">
+                                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path></svg>
+                                        Escolher Ficheiro
+                                    </label>
+                                    <input type="file" id="anexo-retencao" accept="image/png, image/jpeg, image/jpg" style="display: none;" onchange="document.getElementById('nome-arquivo-retencao').textContent = this.files[0] ? this.files[0].name : 'Nenhum ficheiro selecionado'">
+                                    <span id="nome-arquivo-retencao" style="color: #94a3b8; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px;">Nenhum ficheiro selecionado</span>
+                                </div>
+                            </div>
+
+                            <div class="form-actions"><button type="submit" class="btn-primary" id="btn-salvar-retencao">Encaminhar Demanda</button></div>
+                        </form>
+                    </div>
+                    <div class="side-panel form-block">
+                        <h2 style="color: #ffffff;">Demandas</h2><div class="lista-titulo" style="color: #fbbf24;">⏳ Em Andamento</div><div id="lista-demandas-retencao"></div>
+                        <div class="lista-titulo" style="margin-top: 20px; color: #34d399;">✅ Concluídas</div><div id="lista-demandas-retencao-concluidas"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="solicitacao-comercial" class="view">
+                <header class="view-header"><h1 style="color: #fff;">Setor Comercial</h1></header>
+                <div class="split-layout">
+                    <div class="form-area">
+                        <form id="form-comercial" class="form-block">
+                            <input type="hidden" id="setor-comercial" value="COMERCIAL">
+                            <h3 class="form-title" style="color: #fff;">Nova Solicitação (SLA 3H)</h3>
+                            <div class="form-row">
+                                <div class="form-group"><label style="color: #ccc;">Cliente</label><input type="text" id="cliente-comercial" required></div>
+                                <div class="form-group"><label style="color: #ccc;">Tipo</label><select id="tipo-comercial" required><option value="REATIVACAO">Reativação</option><option value="OUTROS">Outros</option></select></div>
+                            </div>
+                            <div class="form-group"><label style="color: #ccc;">Título da Demanda</label><input type="text" id="titulo-comercial" required></div>
+                            <div class="form-group"><label style="color: #ccc;">Observações</label><textarea id="descricao-comercial" rows="4" required></textarea></div>
+                            
+                            <div class="form-group" style="margin-top: 10px;">
+                                <label style="color: #ccc; margin-bottom: 8px; display: block;">Anexar Imagem (Opcional)</label>
+                                <div style="display: flex; align-items: center; gap: 10px; background: rgba(0,0,0,0.2); padding: 8px; border: 1px dashed rgba(255,255,255,0.2); border-radius: 6px;">
+                                    <label for="anexo-comercial" style="cursor: pointer; background: #3b82f6; color: #fff; padding: 6px 12px; border-radius: 4px; font-size: 12px; font-weight: bold; display: flex; align-items: center; gap: 5px; transition: 0.2s;">
+                                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path></svg>
+                                        Escolher Ficheiro
+                                    </label>
+                                    <input type="file" id="anexo-comercial" accept="image/png, image/jpeg, image/jpg" style="display: none;" onchange="document.getElementById('nome-arquivo-comercial').textContent = this.files[0] ? this.files[0].name : 'Nenhum ficheiro selecionado'">
+                                    <span id="nome-arquivo-comercial" style="color: #94a3b8; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px;">Nenhum ficheiro selecionado</span>
+                                </div>
+                            </div>
+
+                            <div class="form-actions"><button type="submit" class="btn-primary" id="btn-salvar-comercial">Encaminhar Demanda</button></div>
+                        </form>
+                    </div>
+                    <div class="side-panel form-block">
+                        <h2 style="color: #fff;">Demandas</h2><div class="lista-titulo" style="color: #fbbf24;">⏳ Em Andamento</div><div id="lista-demandas-comercial"></div>
+                        <div class="lista-titulo" style="margin-top: 20px; color: #34d399;">✅ Concluídas</div><div id="lista-demandas-comercial-concluidas"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="solicitacao-relacionamento" class="view">
+                <header class="view-header"><h1 style="color: #fff;">Setor de Relacionamento</h1></header>
+                <div class="split-layout">
+                    <div class="form-area">
+                        <form id="form-relacionamento" class="form-block">
+                            <input type="hidden" id="setor-relacionamento" value="RELACIONAMENTO">
+                            <h3 class="form-title" style="color: #fff;">Nova Solicitação</h3>
+                            <div class="form-row">
+                                <div class="form-group"><label style="color: #ccc;">Cliente</label><input type="text" id="cliente-relacionamento" required></div>
+                                <div class="form-group"><label style="color: #ccc;">Prazo Limite</label>
+                                    <input type="text" id="prazo-relacionamento" class="input-calendario" placeholder="DD/MM/AAAA" required>
+                                </div>
+                            </div>
+                            <div class="form-group"><label style="color: #ccc;">Título</label><input type="text" id="titulo-relacionamento" required></div>
+                            <div class="form-group"><label style="color: #ccc;">Descrição</label><textarea id="descricao-relacionamento" rows="4" required></textarea></div>
+                            
+                            <div class="form-group" style="margin-top: 10px;">
+                                <label style="color: #ccc; margin-bottom: 8px; display: block;">Anexar Imagem (Opcional)</label>
+                                <div style="display: flex; align-items: center; gap: 10px; background: rgba(0,0,0,0.2); padding: 8px; border: 1px dashed rgba(255,255,255,0.2); border-radius: 6px;">
+                                    <label for="anexo-relacionamento" style="cursor: pointer; background: #3b82f6; color: #fff; padding: 6px 12px; border-radius: 4px; font-size: 12px; font-weight: bold; display: flex; align-items: center; gap: 5px; transition: 0.2s;">
+                                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path></svg>
+                                        Escolher Ficheiro
+                                    </label>
+                                    <input type="file" id="anexo-relacionamento" accept="image/png, image/jpeg, image/jpg" style="display: none;" onchange="document.getElementById('nome-arquivo-relacionamento').textContent = this.files[0] ? this.files[0].name : 'Nenhum ficheiro selecionado'">
+                                    <span id="nome-arquivo-relacionamento" style="color: #94a3b8; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px;">Nenhum ficheiro selecionado</span>
+                                </div>
+                            </div>
+
+                            <div class="form-actions"><button type="submit" class="btn-primary" id="btn-salvar-relacionamento">Encaminhar Demanda</button></div>
+                        </form>
+                    </div>
+                    <div class="side-panel form-block">
+                        <h2 style="color: #fff;">Demandas</h2><div class="lista-titulo" style="color: #fbbf24;">⏳ Em Andamento</div><div id="lista-demandas-relacionamento"></div>
+                        <div class="lista-titulo" style="margin-top: 20px; color: #34d399;">✅ Concluídas</div><div id="lista-demandas-relacionamento-concluidas"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="solicitacao-crm" class="view">
+                <header class="view-header"><h1 style="color: #fff;">Setor CRM</h1></header>
+                <div class="split-layout">
+                    <div class="form-area">
+                        <form id="form-crm" class="form-block">
+                            <input type="hidden" id="setor-crm" value="CRM">
+                            <h3 class="form-title" style="color: #fff;">Nova Solicitação CRM</h3>
+                            <div class="form-row">
+                                <div class="form-group"><label style="color: #ccc;">Cliente / Campanha</label><input type="text" id="cliente-crm" required></div>
+                                <div class="form-group"><label style="color: #ccc;">Prazo Limite</label>
+                                    <input type="text" id="prazo-crm" class="input-calendario" placeholder="DD/MM/AAAA" required>
+                                </div>
+                            </div>
+                            <div class="form-group"><label style="color: #ccc;">Título da Demanda</label><input type="text" id="titulo-crm" required></div>
+                            <div class="form-group"><label style="color: #ccc;">Descrição Estratégica</label><textarea id="descricao-crm" rows="4" required></textarea></div>
+                            
+                            <div class="form-group" style="margin-top: 10px;">
+                                <label style="color: #ccc; margin-bottom: 8px; display: block;">Anexar Imagem (Opcional)</label>
+                                <div style="display: flex; align-items: center; gap: 10px; background: rgba(0,0,0,0.2); padding: 8px; border: 1px dashed rgba(255,255,255,0.2); border-radius: 6px;">
+                                    <label for="anexo-crm" style="cursor: pointer; background: #3b82f6; color: #fff; padding: 6px 12px; border-radius: 4px; font-size: 12px; font-weight: bold; display: flex; align-items: center; gap: 5px; transition: 0.2s;">
+                                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path></svg>
+                                        Escolher Ficheiro
+                                    </label>
+                                    <input type="file" id="anexo-crm" accept="image/png, image/jpeg, image/jpg" style="display: none;" onchange="document.getElementById('nome-arquivo-crm').textContent = this.files[0] ? this.files[0].name : 'Nenhum ficheiro selecionado'">
+                                    <span id="nome-arquivo-crm" style="color: #94a3b8; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px;">Nenhum ficheiro selecionado</span>
+                                </div>
+                            </div>
+
+                            <div class="form-actions"><button type="submit" class="btn-primary" id="btn-salvar-crm">Encaminhar Demanda</button></div>
+                        </form>
+                    </div>
+                    <div class="side-panel form-block">
+                        <h2 style="color: #fff;">Demandas CRM</h2><div class="lista-titulo" style="color: #fbbf24;">⏳ Em Andamento</div><div id="lista-demandas-crm"></div>
+                        <div class="lista-titulo" style="margin-top: 20px; color: #34d399;">✅ Concluídas</div><div id="lista-demandas-crm-concluidas"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="solicitacao-portabilidade" class="view">
+                <header class="view-header"><h1 style="color: #fff;">Setor de Portabilidade</h1></header>
+                <div class="split-layout">
+                    <div class="form-area">
+                        <form id="form-portabilidade" class="form-block">
+                            <input type="hidden" id="setor-portabilidade" value="PORTABILIDADE">
+                            <h3 class="form-title" style="color: #fff;">Nova Solicitação de Portabilidade</h3>
+                            <div class="form-row">
+                                <div class="form-group"><label style="color: #ccc;">Cliente / Operadora</label><input type="text" id="cliente-portabilidade" required></div>
+                                <div class="form-group"><label style="color: #ccc;">Prazo Limite</label>
+                                    <input type="text" id="prazo-portabilidade" class="input-calendario" placeholder="DD/MM/AAAA" required>
+                                </div>
+                            </div>
+                            <div class="form-group"><label style="color: #ccc;">Título (Número a Portar)</label><input type="text" id="titulo-portabilidade" required></div>
+                            <div class="form-group"><label style="color: #ccc;">Descrição / Dados do Titular</label><textarea id="descricao-portabilidade" rows="4" required></textarea></div>
+                            
+                            <div class="form-group" style="margin-top: 10px;">
+                                <label style="color: #ccc; margin-bottom: 8px; display: block;">Anexar Imagem (Opcional)</label>
+                                <div style="display: flex; align-items: center; gap: 10px; background: rgba(0,0,0,0.2); padding: 8px; border: 1px dashed rgba(255,255,255,0.2); border-radius: 6px;">
+                                    <label for="anexo-portabilidade" style="cursor: pointer; background: #3b82f6; color: #fff; padding: 6px 12px; border-radius: 4px; font-size: 12px; font-weight: bold; display: flex; align-items: center; gap: 5px; transition: 0.2s;">
+                                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path></svg>
+                                        Escolher Ficheiro
+                                    </label>
+                                    <input type="file" id="anexo-portabilidade" accept="image/png, image/jpeg, image/jpg" style="display: none;" onchange="document.getElementById('nome-arquivo-portabilidade').textContent = this.files[0] ? this.files[0].name : 'Nenhum ficheiro selecionado'">
+                                    <span id="nome-arquivo-portabilidade" style="color: #94a3b8; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px;">Nenhum ficheiro selecionado</span>
+                                </div>
+                            </div>
+
+                            <div class="form-actions"><button type="submit" class="btn-primary" id="btn-salvar-portabilidade">Encaminhar Demanda</button></div>
+                        </form>
+                    </div>
+                    <div class="side-panel form-block">
+                        <h2 style="color: #fff;">Demandas de Portabilidade</h2><div class="lista-titulo" style="color: #fbbf24;">⏳ Em Andamento</div><div id="lista-demandas-portabilidade"></div>
+                        <div class="lista-titulo" style="margin-top: 20px; color: #34d399;">✅ Concluídas</div><div id="lista-demandas-portabilidade-concluidas"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="monitoramento" class="view">
+                <header class="view-header"><h1 style="color: #fff;">Mesa de Operações N2</h1></header>
+                <div class="form-block" style="margin-bottom: 20px; padding: 15px;">
+                    <div class="form-row" style="align-items: flex-end; margin: 0;">
+                        <div class="form-group" style="margin: 0; flex: 1;">
+                            <label style="color: #ccc;">Filtrar por Setor</label>
+                            <select id="filtro-setor-n2">
+                                <option value="DIRETORIA">Diretoria</option>
+                                <option value="TODOS">Todos</option>
+                                <option value="COMERCIAL">Comercial</option>
+                                <option value="RETENCAO">Retenção</option>
+                                <option value="RELACIONAMENTO">Relacionamento</option>
+                                <option value="CRM">Setor CRM</option>
+                                <option value="PORTABILIDADE">Portabilidade</option>
+                            </select>
+                        </div>
+                        <button class="btn-secondary" id="btn-filtrar-n2" style="margin-left: 15px;">Atualizar Fila</button>
+                    </div>
+                </div>
+                <div class="table-container form-block" style="padding: 0;">
+                    <table class="data-table" id="tabela-fila-n2">
+                        <thead><tr><th>SLA</th><th>Ticket</th><th>Setor</th><th>Cliente</th><th>Status</th><th>N2</th><th>Ações</th></tr></thead>
+                        <tbody><tr><td colspan="7" style="text-align: center; color: #fff;">A carregar fila...</td></tr></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="gestao-usuarios" class="view">
+                <header class="view-header">
+                    <h1 style="color: #fff;">Gestão de Acessos e Hierarquia</h1>
+                    <p style="color: #cbd5e1; font-size: 14px;">Crie novos utilizadores ou altere as permissões.</p>
+                </header>
+                <div class="form-block" style="margin-bottom: 30px;">
+                    <form id="form-novo-usuario">
+                        <input type="hidden" id="edit-usuario-id" value="">
+                        <h3 class="form-title" id="form-usuario-titulo" style="color: #fff;">Registar / Editar Utilizador</h3>
+                        <div class="form-row">
+                            <div class="form-group"><label style="color: #ccc;">Nome</label><input type="text" id="novo-nome" required></div>
+                            <div class="form-group"><label style="color: #ccc;">E-mail (Login)</label><input type="email" id="novo-email" required></div>
+                            <div class="form-group"><label style="color: #ccc;">Senha</label><input type="text" id="novo-senha" required></div>
+                        </div>
+                        <div class="form-group">
+                            <label style="color: #ccc;">Hierarquia Estrutural</label>
+                            <select id="novo-papel" required>
+                                <option value="" disabled selected>Selecione um papel...</option>
+                                <option value="Supervisor">Supervisor</option>
+                                <option value="Suporte N2">Suporte N2</option>
+                                <option value="Gestor">Gestor</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group" style="background: rgba(0,0,0,0.2); padding: 15px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1);">
+                            <label style="color: #3b82f6;">Abas e Menus Permitidos</label>
+                            <div class="checkbox-group" id="checkboxes-abas" style="margin-bottom: 15px; color: #ccc;">
+                                <label><input type="checkbox" value="dashboard" checked disabled> Visão Geral</label>
+                                <label><input type="checkbox" value="solicitacao-retencao"> Retenção</label>
+                                <label><input type="checkbox" value="solicitacao-comercial"> Comercial</label>
+                                <label><input type="checkbox" value="solicitacao-relacionamento"> Relacionamento</label>
+                                <label><input type="checkbox" value="solicitacao-crm"> CRM</label>
+                                <label><input type="checkbox" value="solicitacao-portabilidade"> Portabilidade</label>
+                                <label><input type="checkbox" value="monitoramento"> Mesa N2</label>
+                                <label><input type="checkbox" value="diretoria"> Diretoria</label>
+                                <label><input type="checkbox" value="gestao-usuarios"> Gestão de Acessos</label>
+                            </div>
+                            <hr style="margin: 15px 0; border: 0; border-top: 1px dashed rgba(255,255,255,0.2);">
+                            <label style="color: #3b82f6;">Permissões de Ação</label>
+                            <div class="checkbox-group" id="checkboxes-permissoes" style="color: #ccc;">
+                                <label><input type="checkbox" value="criar_chamado"> Criar Demandas</label>
+                                <label><input type="checkbox" value="comentar"> Interagir no Chat</label>
+                                <label><input type="checkbox" value="concluir_chamado"> Assumir N2 / Concluir</label>
+                                <label><input type="checkbox" value="gerenciar_usuarios"> Alterar Logins</label>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="button" class="btn-secondary" id="btn-cancelar-edicao" style="display: none;">Cancelar Edição</button>
+                            <button type="submit" class="btn-primary" id="btn-criar-usuario">Salvar Utilizador</button>
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="table-container form-block" style="padding: 0;">
+                    <h2 style="padding: 15px; color: #fff; margin: 0;">Utilizadores Registados</h2>
+                    <table class="data-table" id="tabela-usuarios">
+                        <thead><tr><th>Nome</th><th>Login</th><th>Hierarquia</th><th>Senha</th><th>Ações</th></tr></thead>
+                        <tbody><tr><td colspan="5" style="text-align: center; color: #fff;">A carregar utilizadores...</td></tr></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="modal-ticket" class="modal-overlay">
+        <div class="modal-box" style="background: rgba(30, 30, 45, 0.95); backdrop-filter: blur(15px); border: 1px solid rgba(255,255,255,0.1);">
+            <div class="modal-header">
+                <h2 id="modal-ticket-titulo" style="color: #fff;">Atualizar Status</h2>
+                <button class="btn-close-modal" id="btn-fechar-modal" style="color: #fff;">✖</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="modal-ticket-id">
+                <div class="form-group">
+                    <label style="color: #ccc;">Novo Status</label>
+                    <select id="modal-ticket-status"><option value="EM_ANDAMENTO">Em Andamento</option><option value="IMPEDIDO">Impedido</option><option value="CONCLUIDO">Concluído</option></select>
+                </div>
+                <div class="form-group" id="box-comentario-normal">
+                    <label style="color: #ccc;">Comentário da Atualização</label>
+                    <textarea id="modal-ticket-comentario" rows="3" placeholder="Descreva o que foi feito..."></textarea>
+                </div>
+                <div class="form-group" id="box-fechamento" style="display: none; background: rgba(34, 197, 94, 0.1); padding: 15px; border-left: 4px solid #22c55e; border-radius: 6px;">
+                    <label style="color: #4ade80; font-weight: bold;">Descrição de Fecho</label>
+                    <textarea id="modal-ticket-resolucao" rows="3" placeholder="Detalhe a solução..." style="border: 1px solid #4ade80; background: rgba(0,0,0,0.2); color: #fff; outline: none; margin-top: 8px; width: 100%; padding: 10px; border-radius: 4px; font-size: 13px;"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer"><button class="btn-primary" id="btn-salvar-modal" style="width: 100%;">Salvar</button></div>
+        </div>
+    </div>
+
+    <div id="modal-editar-demanda" class="modal-overlay">
+        <div class="modal-box" style="background: rgba(30, 30, 45, 0.95); backdrop-filter: blur(15px); border: 1px solid rgba(255,255,255,0.1);">
+            <div class="modal-header"><h2 style="color: #fff;">Editar Demanda</h2><button class="btn-close-modal" id="btn-fechar-modal-editar" style="color: #fff;">✖</button></div>
+            <div class="modal-body">
+                <input type="hidden" id="edit-demanda-id">
+                <div class="form-group"><label style="color: #ccc;">Cliente</label><input type="text" id="edit-demanda-cliente" required></div>
+                <div class="form-group"><label style="color: #ccc;">Título</label><input type="text" id="edit-demanda-titulo" required></div>
+                <div class="form-group"><label style="color: #ccc;">Nova Data Limite</label>
+                    <input type="text" id="edit-demanda-prazo" class="input-calendario" placeholder="DD/MM/AAAA">
+                </div>
+            </div>
+            <div class="modal-footer"><button class="btn-primary" id="btn-salvar-modal-editar" style="width: 100%;">Atualizar Informações</button></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="script.js"></script>
+</body>
+</html>
