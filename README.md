@@ -4,7 +4,7 @@
 ![Versão](https://img.shields.io/badge/Versão-1.0.0-blue)
 
 ## 🎯 O que é este projeto?
-Este é um painel completo e responsivo para gestão de tickets de nível 2 (N2), desenhado para organizar o fluxo de trabalho, medir produtividade e facilitar a comunicação entre diferentes setores da empresa. Ele substitui planilhas manuais por um sistema em tempo real, seguro e com geração de relatórios de performance.
+Este é um painel completo e responsivo para gestão de tickets e demandas, desenhado para organizar o fluxo de trabalho, medir produtividade e facilitar a comunicação entre diferentes setores da empresa. Ele substitui planilhas manuais por um sistema em tempo real, seguro e com geração de relatórios de performance.
 
 ---
 
