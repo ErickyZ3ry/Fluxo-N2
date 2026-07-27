@@ -1,16 +1,12 @@
 document.addEventListener('DOMContentLoaded', () => {
     
-    // ==========================================
-    // 1. SUPABASE E VARIÁVEIS GLOBAIS
-    // ==========================================
-    // Ativa o calendário Flatpickr em português e no formato DD/MM/YYYY
     flatpickr(".input-calendario", {
         dateFormat: "d/m/Y",
         locale: "pt",
         allowInput: true
     });
-    const supabaseUrl = 'https://xvhnjdvhimwmgwuouhib.supabase.co'; 
-    const supabaseKey = 'sb_publishable_ZurAJlfklEeDR4Er9ZeBgg_7MFEyYni'; 
+    const supabaseUrl = 'URL'; 
+    const supabaseKey = 'KEY'; 
     const supabase = window.supabase.createClient(supabaseUrl, supabaseKey);
 
     let usuarioAtual = null;
@@ -18,9 +14,6 @@ document.addEventListener('DOMContentLoaded', () => {
     let doughnutChartObj = null;
     let barChartObj = null;
 
-    // ==========================================
-    // 1.5 EFEITO DO FUNDO DE VÍDEO INTERATIVO
-    // ==========================================
     const videoContainer = document.getElementById('video-bg-container');
     const videoOverlay = document.getElementById('video-overlay');
 
@@ -31,26 +24,18 @@ document.addEventListener('DOMContentLoaded', () => {
             const winWidth = window.innerWidth;
             const winHeight = window.innerHeight;
 
-            // Move as estrelas na direção oposta ao rato (Parallax)
             const moveX = ((x / winWidth) - 0.5) * -40; 
             const moveY = ((y / winHeight) - 0.5) * -40;
             videoContainer.style.transform = `translate(${moveX}px, ${moveY}px)`;
 
-            // NOVO: Efeito Lanterna inteligente (Muda conforme o tema)
             const isLight = document.body.classList.contains('light-theme');
             if (isLight) {
-                // Modo Claro: Película branca/gelo
                 videoOverlay.style.background = `radial-gradient(circle 500px at ${x}px ${y}px, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.9))`;
             } else {
-                // Modo Escuro: Película noite profunda
                 videoOverlay.style.background = `radial-gradient(circle 500px at ${x}px ${y}px, rgba(15, 23, 42, 0.1), rgba(15, 23, 42, 0.9))`;
             }
         });
     }
-
-    // ==========================================
-    // 2. FUNÇÕES DE NAVEGAÇÃO SPA
-    // ==========================================
     const appLayout = document.getElementById('app-layout');
     const formLogin = document.getElementById('form-login');
 
@@ -75,7 +60,7 @@ document.addEventListener('DOMContentLoaded', () => {
             document.querySelectorAll('.side-panel').forEach(el => el.style.width = '100%');
         } else {
             document.querySelectorAll('.form-area').forEach(el => el.style.display = 'block');
-            document.querySelectorAll('.side-panel').forEach(el => el.style.width = ''); // Retorna ao padrão do CSS
+            document.querySelectorAll('.side-panel').forEach(el => el.style.width = ''); 
         }
 
         if(usuario.abas_permitidas.length > 0) abrirAba(usuario.abas_permitidas[0]);
@@ -110,9 +95,6 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('sidebar').classList.toggle('collapsed');
     });
 
-    // ==========================================
-    // 3. LOGIN MANUAL E SAIR
-    // ==========================================
     if (formLogin) {
         formLogin.addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -135,9 +117,7 @@ document.addEventListener('DOMContentLoaded', () => {
         localStorage.removeItem('gestaoN2_user'); window.location.reload();
     });
 
-    // ==========================================
-    // 4. MÓDULO DE DASHBOARD E EXPORTAÇÃO CSV
-    // ==========================================
+
     function obterSetoresPermitidos() {
         if (!usuarioAtual) return [];
         if (usuarioAtual.papel === 'Gestor') return 'TODOS';
@@ -157,7 +137,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const setoresPermitidos = obterSetoresPermitidos();
         
-        // Exibe ou oculta os cards de Fila (Monitorização em Tempo Real)
+       
         const exibirCard = (id, setor) => {
             const el = document.getElementById(id);
             if (el && el.parentElement) {
@@ -312,7 +292,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('btn-filtrar-dash')?.addEventListener('click', carregarDashboard);
     document.getElementById('btn-limpar-dash')?.addEventListener('click', () => { document.getElementById('dash-data-inicio').value = ''; document.getElementById('dash-data-fim').value = ''; carregarDashboard(); });
 
-    // Download CSV (Relatório Excel)
+   
     document.getElementById('btn-exportar-csv')?.addEventListener('click', async () => {
         const btn = document.getElementById('btn-exportar-csv');
         btn.textContent = 'A gerar...'; btn.disabled = true;
@@ -356,9 +336,6 @@ document.addEventListener('DOMContentLoaded', () => {
         btn.textContent = '⬇ Baixar Relatório (Excel)'; btn.disabled = false;
     });
 
-    // ==========================================
-    // 5. GESTÃO DE UTILIZADORES
-    // ==========================================
     const formNovoUsuario = document.getElementById('form-novo-usuario');
     const selectPapel = document.getElementById('novo-papel');
 
@@ -423,9 +400,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // ==========================================
-    // 6. CARREGAMENTO DE DEMANDAS E ANEXOS
-    // ==========================================
+
     async function carregarDemandasPorSetor(setor, idListaAberta) {
         const listaAberta = document.getElementById(idListaAberta);
         const listaConcluida = document.getElementById(idListaAberta + '-concluidas');
@@ -455,7 +430,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             let badgeClass = dem.status === 'CONCLUIDO' ? 'badge-success' : 'badge-warning';
 
-            // Exibição da miniatura da imagem anexada
+           
             let anexoHtml = '';
             if (dem.anexo_url) {
                 anexoHtml = `
@@ -504,9 +479,7 @@ document.addEventListener('DOMContentLoaded', () => {
         carregarDemandasPorSetor('DIRETORIA', 'lista-demandas-diretoria');
     }
 
-    // ==========================================
-    // 7. ENVIO DE FORMULÁRIOS (COM UPLOAD E TRATAMENTO DE ERRO)
-    // ==========================================
+
     window.enviarComentarioChat = async (id) => {
         const inputEl = document.getElementById(`chat-input-${id}`); const novoComentario = inputEl.value; if(!novoComentario.trim()) return; inputEl.disabled = true;
         const { data: dem } = await supabase.from('demandas').select('comentario').eq('id', id).single(); let historico = dem.comentario; const agora = new Date().toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' });
@@ -536,7 +509,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('modal-editar-demanda').classList.remove('active'); 
         recarregarTodosOsCards(); carregarDashboard(); if(window.carregarFilaN2) window.carregarFilaN2();
     });
-    // Função que gere o envio dos 5 formulários
+
     function configurarForm(idForm, idBtn, setor, idLista) {
         const form = document.getElementById(idForm);
         if(!form) return;
@@ -548,22 +521,18 @@ document.addEventListener('DOMContentLoaded', () => {
             btn.textContent = 'A enviar...';
 
             try {
-                // Lógica do Prazo com o novo formato DD/MM/AAAA
                 let prazoLimite = null;
                 if (setor === 'COMERCIAL') {
                     const h = new Date(); h.setHours(h.getHours() + 3); prazoLimite = h.toISOString();
                 } else {
                     const dataSelecionada = document.getElementById(`prazo-${setor.toLowerCase()}`).value;
                     if (dataSelecionada) {
-                        // Divide "15/08/2026" em [15, 08, 2026]
                         const partes = dataSelecionada.split('/'); 
                         if (partes.length === 3) {
-                            // Monta no formato que o banco de dados entende: AAAA-MM-DD
                             prazoLimite = new Date(`${partes[2]}-${partes[1]}-${partes[0]}T23:59:59`).toISOString();
                         }
                     }
                 }
-                // UPLOAD DA IMAGEM
                 const fileInput = document.getElementById(`anexo-${setor.toLowerCase()}`);
                 const file = fileInput ? fileInput.files[0] : null;
                 let anexoUrl = null;
@@ -589,7 +558,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     titulo: document.getElementById(`titulo-${setor.toLowerCase()}`).value,
                     descricao: document.getElementById(`descricao-${setor.toLowerCase()}`).value,
                     prazo_limite: prazoLimite,
-                    anexo_url: anexoUrl // Adiciona o link da imagem à base de dados
+                    anexo_url: anexoUrl 
                 };
 
                 const { error: insertError } = await supabase.from('demandas').insert([novaDemanda]);
@@ -622,9 +591,6 @@ document.addEventListener('DOMContentLoaded', () => {
     configurarForm('form-portabilidade', 'btn-salvar-portabilidade', 'PORTABILIDADE', 'lista-demandas-portabilidade');
     configurarForm('form-diretoria', 'btn-salvar-diretoria', 'DIRETORIA', 'lista-demandas-diretoria');
 
-    // ==========================================
-    // 8. FILA N2 E MODAL DE FECHO
-    // ==========================================
     window.carregarFilaN2 = async () => {
         const tabelaFilaN2Body = document.querySelector('#tabela-fila-n2 tbody'); if (!tabelaFilaN2Body) return; const setorFiltro = document.getElementById('filtro-setor-n2').value;
         try {
@@ -635,9 +601,8 @@ document.addEventListener('DOMContentLoaded', () => {
             filaFiltrada.forEach(dem => {
                 const tr = document.createElement('tr'); tr.className = 'demanda-row'; tr.dataset.criadoEm = dem.criado_em; tr.dataset.prazoLimite = dem.prazo_limite; tr.dataset.status = dem.status;
                 let btnAcao = dem.colaborador_n2 === 'Aguardando captura' ? `<button class="btn-action btn-edit" onclick="assumirTicket('${dem.id}', '${dem.codigo_ticket}')">Assumir Ticket</button>` : `<span style="font-size: 12px; color: #3b82f6; font-weight: bold;">Em Atendimento</span>`;
-                // Cria a variável de observação formatada para não quebrar a tabela
 let observacoes = dem.comentario && dem.comentario !== 'Sem comentários ainda.' 
-    ? dem.comentario.substring(0, 60) + '...' // Mostra um resumo
+    ? dem.comentario.substring(0, 60) + '...' 
     : (dem.descricao ? dem.descricao.substring(0, 60) + '...' : 'Sem observações');
 
 tr.innerHTML = `
@@ -678,9 +643,6 @@ tr.innerHTML = `
         } catch(err) { alert('Erro ao atualizar ticket'); } finally { btnSalvar.textContent = 'Salvar'; btnSalvar.disabled = false; }
     });
 
-    // ==========================================
-    // 9. MOTOR SLA (CÁLCULO DINÂMICO DOS PRAZOS)
-    // ==========================================
     function calcularSLADinamico() {
         const agora = new Date().getTime(); 
         document.querySelectorAll('.demanda-row').forEach(linha => {
@@ -693,16 +655,12 @@ tr.innerHTML = `
             if (perc < 33) dot.classList.add('dot-green'); else if (perc < 66) dot.classList.add('dot-yellow'); else if (perc < 100) dot.classList.add('dot-red'); else { dot.classList.add('dot-gray'); linha.classList.add('row-gray'); }
         });
     }
-    // Roda a atualização de cores de SLA a cada 1 minuto (60000ms)
     setInterval(calcularSLADinamico, 60000);
 
-    // Recuperar a sessão caso o utilizador já tenha feito login
     const sessaoSalva = localStorage.getItem('gestaoN2_user');
     if (sessaoSalva) { usuarioAtual = JSON.parse(sessaoSalva); iniciarSistema(usuarioAtual); }
 
-    // ==========================================
-    // GERADOR DE PDF AVANÇADO (GRÁFICOS E TABELAS)
-    // ==========================================
+
     document.getElementById('btn-exportar-pdf')?.addEventListener('click', async () => {
         const btn = document.getElementById('btn-exportar-pdf');
         btn.textContent = 'A gerar Relatório... (Aguarde)'; 
@@ -711,24 +669,18 @@ tr.innerHTML = `
         try {
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF('p', 'mm', 'a4');
-
-            // 1. Obter Datas e Dados
             const inputInicio = document.getElementById('dash-data-inicio').value || new Date(Date.now() - 6 * 86400000).toISOString().split('T')[0];
             const inputFim = document.getElementById('dash-data-fim').value || new Date().toISOString().split('T')[0];
             const dataInicio = new Date(`${inputInicio}T00:00:00`).getTime();
             const dataFim = new Date(`${inputFim}T23:59:59`).getTime();
-
             const { data: demandas } = await supabase.from('demandas').select('*');
             const setoresPermitidos = typeof obterSetoresPermitidos === 'function' ? obterSetoresPermitidos() : 'TODOS';
             const demandasFiltradas = setoresPermitidos === 'TODOS' ? demandas : demandas.filter(dem => setoresPermitidos.includes(dem.setor));
-
-            // Paleta de Cores baseada na imagem
             const CORES_SETORES = {
                 'CRM': '#ff3b30', 'DIRETORIA': '#af52de', 'PORTABILIDADE': '#34c759',
                 'RELACIONAMENTO': '#004d40', 'RETENCAO': '#ff6b22', 'COMERCIAL': '#5856d6'
             };
 
-            // 2. Processar Estatísticas
             let setorStats = {};
             let n2Stats = {};
             let n2Nomes = new Set();
@@ -761,14 +713,13 @@ tr.innerHTML = `
                 }
             });
 
-            // 3. Função Auxiliar para gerar Gráficos em Base64
             const renderChartToBase64 = (config, width, height) => {
                 return new Promise((resolve) => {
                     const canvas = document.createElement('canvas');
                     canvas.width = width; canvas.height = height;
                     document.body.appendChild(canvas);
                     canvas.style.display = 'none';
-                    config.options.animation = false; // Desativa animação para captura instantânea
+                    config.options.animation = false;
                     config.options.responsive = false;
                     const chart = new Chart(canvas, config);
                     setTimeout(() => {
@@ -779,28 +730,21 @@ tr.innerHTML = `
                 });
             };
 
-            // ---- MONTAGEM DO PDF ----
-            
-            // Cabeçalho
             doc.setFont("helvetica", "bold"); doc.setFontSize(22); doc.setTextColor(30, 30, 30);
             doc.text("Relatório de produtividade N2", 105, 20, { align: 'center' });
             doc.setFontSize(11); doc.setFont("helvetica", "normal"); doc.setTextColor(100, 100, 100);
             doc.text(`${inputInicio.split('-').reverse().join('/')} a ${inputFim.split('-').reverse().join('/')}`, 105, 28, { align: 'center' });
-
-            // Título Secção 1
             doc.setFillColor(59, 130, 246); doc.roundedRect(65, 35, 80, 10, 5, 5, 'F');
             doc.setFont("helvetica", "bold"); doc.setFontSize(14); doc.setTextColor(255, 255, 255);
             doc.text("Performance Setores", 105, 42, { align: 'center' });
             doc.setTextColor(50, 50, 50); doc.setFontSize(11); doc.setFont("helvetica", "normal");
             doc.text("Desempenho de demandas concluídas no período", 105, 52, { align: 'center' });
-
-            // Gerar e Inserir Gráficos Gauge (Meia-lua)
             const xPositions = [20, 85, 150];
             const yPositions = [60, 95];
             let gaugeIndex = 0;
 
             for (const [setor, stats] of Object.entries(setorStats)) {
-                if (gaugeIndex >= 6) break; // Limita a 6 para layout
+                if (gaugeIndex >= 6) break; 
                 let percentual = stats.total > 0 ? Math.round((stats.concluidos / stats.total) * 100) : 0;
                 let cor = CORES_SETORES[setor] || '#3b82f6';
                 
@@ -820,8 +764,6 @@ tr.innerHTML = `
                 let row = Math.floor(gaugeIndex / 3);
                 
                 doc.addImage(imgData, 'PNG', xPositions[col], yPositions[row], 40, 25);
-                
-                // Texto do Gauge (Percentagem e Nome)
                 doc.setFont("helvetica", "bold"); doc.setFontSize(14); doc.setTextColor(0, 0, 0);
                 doc.text(`${percentual}%`, xPositions[col] + 20, yPositions[row] + 22, { align: 'center' });
                 doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.setTextColor(80, 80, 80);
@@ -829,13 +771,9 @@ tr.innerHTML = `
                 
                 gaugeIndex++;
             }
-
-            // Título Secção 2
             doc.setFillColor(59, 130, 246); doc.roundedRect(15, 140, 180, 10, 5, 5, 'F');
             doc.setFont("helvetica", "bold"); doc.setFontSize(14); doc.setTextColor(255, 255, 255);
             doc.text("DEMANDAS CONCLUÍDAS - CADA N2", 105, 147, { align: 'center' });
-
-            // Gerar e Inserir Gráfico de Barras Agrupadas
             let analistasArray = Array.from(n2Nomes);
             let datasetsBarras = Object.keys(CORES_SETORES).map(setor => {
                 return {
@@ -861,11 +799,7 @@ tr.innerHTML = `
                 doc.setTextColor(100, 100, 100); doc.setFontSize(12);
                 doc.text("Sem dados de conclusão para N2 neste período.", 105, 180, { align: 'center' });
             }
-
-            // Adicionar Nova Página para as Tabelas
             doc.addPage();
-            
-            // Tabela 1: Ranking N2
             const n2Ranking = analistasArray.map(nome => {
                 let mediaSlaMs = n2Stats[nome].count > 0 ? n2Stats[nome].totalTimeMs / n2Stats[nome].count : 0;
                 let horas = Math.floor(mediaSlaMs / (1000 * 60 * 60));
@@ -884,7 +818,6 @@ tr.innerHTML = `
                 theme: 'grid', headStyles: { fillColor: [59, 130, 246] }, styles: { halign: 'center' }
             });
 
-            // Tabela 2: Relatório por Setor
             let finalY = doc.lastAutoTable.finalY + 15;
             doc.setFont("helvetica", "bold"); doc.setFontSize(14); doc.setTextColor(30, 30, 30);
             doc.text("Relatório por Setor", 14, finalY);
@@ -901,7 +834,6 @@ tr.innerHTML = `
                 theme: 'grid', headStyles: { fillColor: [15, 23, 42] }, styles: { halign: 'center' }
             });
 
-            // Salvar o ficheiro
             doc.save(`Relatorio_N2_${inputInicio}_a_${inputFim}.pdf`);
             
         } catch (error) {
@@ -911,12 +843,9 @@ tr.innerHTML = `
             btn.textContent = '⬇ Baixar PDF';
             btn.disabled = false;
         }
-  // ==========================================
-    // ATUALIZAÇÃO AUTOMÁTICA INTELIGENTE (3s)
-    // ==========================================
+
     setInterval(async () => {
         try {
-            // 1. Busca no Supabase APENAS os comentários dos tickets que estão abertos (poupa internet e memória)
             const { data: demandasAtivas, error } = await supabase
                 .from('demandas')
                 .select('id, comentario')
@@ -925,24 +854,18 @@ tr.innerHTML = `
             if (error) throw error;
 
             if (demandasAtivas) {
-                // 2. Percorre cada ticket aberto
+
                 demandasAtivas.forEach(dem => {
-                    // Procura o local do texto do chat no HTML usando o ID que criámos
+
                     const historicoEl = document.getElementById(`chat-historico-${dem.id}`);
-                    
-                    // Se o ticket estiver visível na tela e o texto for diferente, atualiza silenciosamente!
                     if (historicoEl) {
                         const novoTexto = dem.comentario || 'Sem comentários ainda.';
-                        // Atualiza apenas se houve mudança real (evita o ecrã piscar)
                         if (historicoEl.innerText !== novoTexto && historicoEl.innerHTML !== novoTexto) {
-                            // Preserva quebras de linha substituindo \n por <br> se o elemento for HTML
                             historicoEl.innerHTML = novoTexto.replace(/\n/g, '<br>');
                         }
                     }
                 });
             }
-            
-            // 3. Opcional: Atualiza os números gerais do dashboard silenciosamente
             if (typeof atualizarDashboard === 'function') {
                 atualizarDashboard();
             }
